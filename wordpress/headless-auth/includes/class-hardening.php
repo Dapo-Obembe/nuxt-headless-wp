@@ -1,4 +1,11 @@
 <?php
+/**
+ * Headless-Auth Hardening.
+ * 
+ * @since 2026
+ * @author Dapo Obembe
+ */
+
 declare( strict_types=1 );
 
 namespace HeadlessAuth;

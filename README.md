@@ -1,7 +1,7 @@
-# Lockhouse: Nuxt 4 + headless WordPress, auth first
+# WordNuxt: Nuxt 4 + headless WordPress, auth first
 
-Nuxt 4, Tailwind 4 (Vite plugin), Zod, `nuxt-security`. Nothing else.
-People register on the Nuxt site and become real WordPress users. Their WordPress role decides what they can do on the frontend.
+Build headless WordPress using Nuxt 4, Tailwind 4 (Vite plugin), Zod, `nuxt-security`. Nothing else.
+COmes with basic Authentication. People register on the Nuxt site and become real WordPress users. Their WordPress role decides what they can do on the frontend.
 
 ```
 Browser ──(sealed httpOnly cookie)──▶ Nuxt server ──(API key + session token)──▶ WordPress + headless-auth plugin
@@ -44,7 +44,7 @@ cp .env.example .env     # fill in the three secrets
 npm install
 npm run dev
 ```
-Production: `npm run build && npm start`, or `docker build -t lockhouse .`. Needs Node 24+.
+Production: `npm run build && npm start`, or `docker build -t wordnuxt .`. Needs Node 24+.
 
 ## Roles and frontend operations
 

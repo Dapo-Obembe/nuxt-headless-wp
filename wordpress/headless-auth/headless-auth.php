@@ -1,9 +1,10 @@
 <?php
 /**
  * Plugin Name:       Headless Auth
+ * Author:            Dapo Obembe
  * Description:       Secure registration, login, email verification, password reset and role bridge for a headless Nuxt frontend. Users created on the frontend are real WordPress users.
  * Version:           1.0.0
- * Requires at least: 6.5
+ * Requires at least: 7.2
  * Requires PHP:      8.1
  * License:           GPL-2.0-or-later
  * Text Domain:       headless-auth

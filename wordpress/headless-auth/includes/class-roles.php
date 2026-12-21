@@ -1,4 +1,13 @@
 <?php
+/**
+ * Headless-Auth User Roles.
+ * 
+ * Create user roles for your use.
+ * 
+ * @since 2026
+ * @author Dapo Obembe
+ */
+
 declare( strict_types=1 );
 
 namespace HeadlessAuth;
