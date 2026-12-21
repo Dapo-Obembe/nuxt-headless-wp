@@ -1,4 +1,5 @@
 import sanitizeHtml from 'sanitize-html'
+import { decodeText } from '#shared/utils/text'
 
 /** Allow-list HTML cleaner for block-editor content and ACF WYSIWYG fields. */
 export const cleanHtml = (html: string) =>
@@ -13,18 +14,6 @@ export const cleanHtml = (html: string) =>
     allowedSchemesByTag: { img: ['https'] },
     transformTags: { a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }) },
   })
-
-const NAMED: Record<string, string> = {
-  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
-  hellip: '…', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”',
-}
-
-/** WordPress returns titles with entities (&#8217; &amp;). Turn them back into plain text for {{ }}. */
-export const decodeText = (s: string) =>
-  s
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&([a-z]+);/gi, (m, name) => NAMED[name.toLowerCase()] ?? m)
 
 export interface Shape {
   /** Keys whose value is HTML. Sanitised. The ONLY fields the frontend may render with <SafeHtml>. */

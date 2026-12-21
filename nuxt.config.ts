@@ -25,7 +25,8 @@ export default defineNuxtConfig({
     trustProxy: false, // NUXT_TRUST_PROXY
     public: {
       siteUrl: '', // NUXT_PUBLIC_SITE_URL
-      siteName: 'Lockhouse', // NUXT_PUBLIC_SITE_NAME
+      siteName: 'WordNuxt', // NUXT_PUBLIC_SITE_NAME
+      indexable: false, // NUXT_PUBLIC_INDEXABLE: true ONLY on the live site (staging stays hidden from search)
     },
   },
 

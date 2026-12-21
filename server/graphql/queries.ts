@@ -23,7 +23,7 @@ export const POST = gql`
       title
       date
       content
-      featuredImage { node { sourceUrl altText } }
+      featuredImage { node { sourceUrl altText mediaDetails { width height } } }
       ...PostAcf
     }
   }
@@ -45,4 +45,13 @@ export const POSTS = gql`
       }
     }
   }
+`
+// Every public page and post for sitemap.xml. 100 per request, paginated by cursor.
+export const SITEMAP = gql`
+  query Sitemap($after: String) {
+  contentNodes(first: 100, after: $after, where: { contentTypes: [PAGE, POST] }) {
+      pageInfo { hasNextPage endCursor }
+      nodes { __typename slug uri modifiedGmt }
+  }
+}
 `

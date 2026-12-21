@@ -16,7 +16,7 @@ export const PAGE_ACF = gql`
     pageFields {
       headline
       intro
-      heroImage { node { sourceUrl altText } }
+      heroImage { node { sourceUrl altText mediaDetails { width height } } }
       seo { title description }
       features { icon title text }
       sections {

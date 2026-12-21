@@ -8,7 +8,7 @@ export interface AuthUser {
 }
 
 export interface WpImage {
-  node?: { sourceUrl: string; altText?: string | null } | null
+  node?: { sourceUrl: string; altText?: string | null; mediaDetails?: { width?: number | null; height?: number | null } | null } | null
 }
 
 /** Shape of /api/content/page/*. Mirror the ACF fragment in server/graphql/acf.ts. */
@@ -30,6 +30,8 @@ export interface WpPost {
   slug: string
   title: string
   date: string
+  dateGmt?: string
+  modifiedGmt?: string
   excerpt?: string
   content?: string
   featuredImage?: WpImage | null
