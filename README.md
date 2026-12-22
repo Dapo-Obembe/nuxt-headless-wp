@@ -49,6 +49,12 @@ define( 'HEADLESS_FRONTEND_URL', 'https://app.example.com' );
 
 **WPGraphQL hardening:** turn off public introspection and debug mode, and allow `/graphql` only from your Nuxt server's IP.
 
+## Required Plugins for Ecommerce projects
+
+- Woocommerce
+- WooGraphQL(Pro supports subscription or bundles)
+- Payment gateway (already supports Paystack)
+
 ## Setup
 
 ### 1. WordPress
