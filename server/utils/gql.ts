@@ -14,20 +14,39 @@ export const gql = (strings: TemplateStringsArray, ...values: unknown[]) =>
  *  auth: true    runs as the signed-in user, so WordPress enforces their capabilities
  *  auth: false   anonymous: WordPress only returns public, published content
  *  partial: true tolerates field-level errors (e.g. one ACF field the visitor may not see)
+ *  cart: true    attaches the visitor's WooCommerce cart session (guests included)
  */
 export async function wpGql<T>(
   event: H3Event,
   query: string,
   variables: Record<string, unknown> = {},
-  opts: { auth?: boolean; partial?: boolean } = {},
+  opts: { auth?: boolean; partial?: boolean; cart?: boolean } = {},
 ): Promise<T> {
   const session = opts.auth ? await requireSessionCredentials(event) : undefined
+
+  // The WooCommerce cart token lives in its own sealed httpOnly cookie, never in browser JavaScript.
+  const cart = opts.cart
+    ? await useSession<{ token?: string }>(event, {
+      name: import.meta.dev ? 'hl_cart' : '__Host-hl_cart',
+      password: useRuntimeConfig(event).sessionSecret,
+      maxAge: 60 * 60 * 24 * 2, // WooCommerce sessions last about 2 days
+      cookie: { httpOnly: true, secure: !import.meta.dev, sameSite: 'lax', path: '/' },
+    })
+    : undefined
+
+  const seen: { token?: string } = {}
   const res = await wp<GqlResponse<T>>(event, '/graphql', {
     root: true,
     method: 'POST',
     body: { query, variables },
     session,
+    headers: cart?.data.token ? { 'woocommerce-session': `Session ${cart.data.token}` } : undefined,
+    onHeaders: (h) => {
+      const t = h.get('woocommerce-session')
+      if (t) seen.token = t.replace(/^Session /, '')
+    },
   })
+  if (cart && seen.token && seen.token !== cart.data.token) await cart.update({ token: seen.token })
 
   if (res.errors?.length && (!res.data || !opts.partial)) {
     const messages = res.errors.slice(0, 3).map((e) => e.message)

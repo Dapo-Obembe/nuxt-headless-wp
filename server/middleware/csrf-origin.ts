@@ -24,4 +24,6 @@ export default defineEventHandler((event) => {
     : fetchSite === 'same-origin' // browsers omit Origin on some same-origin requests
 
   if (!ok) throw createError({ statusCode: 403, statusMessage: 'Cross-origin request blocked.' })
+
+  if (event.path.startsWith('/api/paystack/webhook')) return // Except paystack webhook from origin check.
 })

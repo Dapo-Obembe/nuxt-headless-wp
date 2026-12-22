@@ -28,6 +28,7 @@ export default defineNuxtConfig({
       siteName: 'WordNuxt', // NUXT_PUBLIC_SITE_NAME
       indexable: false, // NUXT_PUBLIC_INDEXABLE: true ONLY on the live site (staging stays hidden from search)
     },
+    paystackSecret: '' // NUXT_PAYSTACK_SECRET
   },
 
   // Authenticated pages must never be shared-cache or prerender candidates.

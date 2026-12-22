@@ -2,8 +2,10 @@ import { z } from 'zod'
 import type { AuthUser } from '#shared/types'
 import { createPostSchema } from '#shared/schemas/auth'
 import { postIdSchema, updatePostSchema } from '#shared/schemas/content'
+import { checkoutSchema } from '#shared/schemas/checkout'
 import { PAGE, POST, POSTS } from './queries'
 import { CREATE_POST, DELETE_POST, MY_POSTS, UPDATE_POST } from './operations'
+import { PRODUCT, CART, ADD_TO_CART, SET_QTY, REMOVE_ITEM, PRODUCTS, CHECKOUT } from './shop'
 
 /* ------------------------------------------------------------------ public content */
 
@@ -43,6 +45,12 @@ export const contentTypes: Record<string, ContentType> = {
     html: ['content', 'excerpt'], // block editor + excerpt (+ any ACF WYSIWYG)
     text: ['title'],
   },
+  product: {
+    single: { query: PRODUCT, rootField: 'product', variable: 'slug', idPattern: /^[a-z0-9-]{1,200}$/ },
+    list: { query: PRODUCTS, rootField: 'products' },
+    html: ['description', 'shortDescription'],
+    text: ['name'],
+  },
 }
 
 /* ---------------------------------------------------------- signed-in operations */
@@ -51,11 +59,12 @@ export interface Operation {
   kind: 'query' | 'mutation'
   doc: string
   /** Capability the user must hold (checked here, and again by WordPress). */
-  capability: string
+  capability?: string /* omit = open to guests */
   /** Input schema. Strict, so unknown keys are rejected. */
   input: z.ZodType
+  cart?: boolean
   /** Map validated input (+ user) to GraphQL variables. Defaults to the input itself. */
-  variables?: (input: Record<string, unknown>, user: AuthUser) => Record<string, unknown>
+  variables?: (input: Record<string, unknown>, user: AuthUser | null) => Record<string, unknown>
   /** Root field of the GraphQL response to return. */
   result: string
 }
@@ -64,7 +73,7 @@ export const operations: Record<string, Operation> = {
   'post.mine': {
     kind: 'query', doc: MY_POSTS, capability: 'edit_posts', result: 'posts',
     input: z.strictObject({}),
-    variables: (_i, user) => ({ author: user.id }),
+    variables: (_i, user) => ({ author: user?.id }),
   },
   'post.create': {
     kind: 'mutation', doc: CREATE_POST, capability: 'edit_posts', result: 'createPost',
@@ -80,4 +89,19 @@ export const operations: Record<string, Operation> = {
     input: postIdSchema,
     variables: (i) => ({ id: globalId('post', Number(i.id)) }),
   },
+  /* Woocommerce operations */
+  'cart.get': { kind: 'query', doc: CART, cart: true, result: 'cart', input: z.strictObject({}) },
+  'cart.add': {
+    kind: 'mutation', doc: ADD_TO_CART, cart: true, result: 'addToCart',
+    input: z.strictObject({ productId: z.number().int().positive(), quantity: z.number().int().min(1).max(20).default(1) })
+  },
+  'cart.qty': {
+    kind: 'mutation', doc: SET_QTY, cart: true, result: 'updateItemQuantities',
+    input: z.strictObject({ key: z.string().regex(/^[a-f0-9]{32}$/), quantity: z.number().int().min(0).max(20) })
+  },
+  'cart.remove': {
+    kind: 'mutation', doc: REMOVE_ITEM, cart: true, result: 'removeItemsFromCart',
+    input: z.strictObject({ key: z.string().regex(/^[a-f0-9]{32}$/) })
+  },
+  'checkout.place': { kind: 'mutation', doc: CHECKOUT, cart: true, result: 'checkout', input: checkoutSchema },
 }

@@ -6,6 +6,10 @@ interface WpOptions {
   /** true = call the site root (e.g. /graphql) instead of /wp-json */
   root?: boolean
   body?: Record<string, unknown>
+  /** Extra request headers (e.g. the WooCommerce cart session). Our security headers always win. */
+  headers?: Record<string, string>
+  /** Called with the response headers, so callers can read things like `woocommerce-session`. */
+  onHeaders?: (h: Headers) => void
   query?: Record<string, string | number>
   session?: { uid: number; token: string }
 }
@@ -39,16 +43,18 @@ export async function wp<T>(event: H3Event, path: string, opts: WpOptions = {}):
   if (opts.session) headers['X-Headless-Session'] = `${opts.session.uid}.${opts.session.token}`
 
   try {
-    return await $fetch<T>(`${opts.root ? '' : '/wp-json'}${path}`, {
+    const res = await $fetch.raw<T>(`${opts.root ? '' : '/wp-json'}${path}`, {
       baseURL: config.wpUrl,
       method: opts.method ?? 'GET',
       body: opts.body,
       query: opts.query,
-      headers,
+      headers: { ...opts.headers, ...headers }, // ours last, so callers can never override the key or session
       timeout: 8000,
       retry: 0,
       redirect: 'error', // never follow redirects with our secret attached
     })
+    opts.onHeaders?.(res.headers)
+    return res._data as T
   } catch (err) {
     throw toHttpError(err as FetchError)
   }

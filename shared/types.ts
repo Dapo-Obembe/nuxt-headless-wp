@@ -11,6 +11,16 @@ export interface WpImage {
   node?: { sourceUrl: string; altText?: string | null; mediaDetails?: { width?: number | null; height?: number | null } | null } | null
 }
 
+/* Handling the woo images pages */
+export interface WpImageData {
+  sourceUrl: string
+  altText?: string | null
+  mediaDetails?: {
+    width?: number | null
+    height?: number | null
+  } | null
+}
+
 /** Shape of /api/content/page/*. Mirror the ACF fragment in server/graphql/acf.ts. */
 export interface WpPage {
   title: string
@@ -41,4 +51,24 @@ export interface WpPost {
 export interface WpConnection<T> {
   pageInfo: { hasNextPage: boolean; endCursor: string | null }
   nodes: T[]
+}
+
+
+
+export interface WpProduct {
+  databaseId: number
+  sku?: string | null
+  slug: string
+  name: string
+
+  image?: WpImageData | null
+
+  price?: string | null
+  regularPrice?: string | null
+  salePrice?: string | null
+
+  stockStatus?: string | null
+
+  shortDescription?: string | null
+  description?: string | null
 }
